@@ -1,0 +1,109 @@
+---
+import { SITE_NAME } from '@/lib/constants';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  current?: string;
+}
+
+const { title = 'Dashboard', current = '' } = Astro.props;
+
+const navLinks = [
+  { href: '/admin', label: 'Dashboard', key: 'dashboard', icon: '📊' },
+  { href: '/admin/equipos', label: 'Equipos', key: 'equipos', icon: '🖥️' },
+  { href: '/admin/precios', label: 'Precios', key: 'precios', icon: '💶' },
+  { href: '/admin/reservas', label: 'Reservas', key: 'reservas', icon: '📅' },
+  { href: '/admin/torneos', label: 'Torneos', key: 'torneos', icon: '🏆' },
+  { href: '/admin/analiticas', label: 'Analíticas', key: 'analiticas', icon: '📈' },
+  { href: '/admin/usuarios', label: 'Usuarios', key: 'usuarios', icon: '👥' },
+  { href: '/admin/recompensas', label: 'Recompensas', key: 'recompensas', icon: '🎁' },
+];
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <title>{title} — Admin {SITE_NAME}</title>
+</head>
+<body style="background:#0a0a0f;color:#e8e8f0;font-family:'Inter',system-ui,sans-serif;margin:0;display:flex;min-height:100vh;">
+
+  <!-- Sidebar desktop -->
+  <aside id="sidebar" style="width:240px;background:#12121a;border-right:1px solid #2a2a3e;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;transform:translateX(0);transition:transform 0.2s;">
+    <!-- Logo -->
+    <div style="padding:1.5rem;border-bottom:1px solid #2a2a3e;">
+      <a href="/admin" style="text-decoration:none;">
+        <div style="font-size:1.25rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+          🎮 {SITE_NAME}
+        </div>
+        <div style="font-size:0.7rem;color:#606078;margin-top:0.25rem;letter-spacing:0.1em;">ADMIN PANEL</div>
+      </a>
+    </div>
+
+    <!-- Nav links -->
+    <nav style="flex:1;overflow-y:auto;padding:1rem 0.75rem;">
+      {navLinks.map(link => (
+        <a
+          href={link.href}
+          style={`display:flex;align-items:center;gap:0.75rem;padding:0.625rem 0.75rem;border-radius:0.5rem;text-decoration:none;font-size:0.875rem;font-weight:500;margin-bottom:0.25rem;transition:all 0.15s;${current === link.key ? 'background:#7c3aed20;color:#a78bfa;' : 'color:#9090a8;'}`}
+        >
+          <span>{link.icon}</span>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Logout -->
+    <div style="padding:1rem;border-top:1px solid #2a2a3e;">
+      <form method="POST" action="/api/auth/logout">
+        <button type="submit" style="width:100%;display:flex;align-items:center;gap:0.75rem;padding:0.625rem 0.75rem;border-radius:0.5rem;background:transparent;border:none;color:#9090a8;font-size:0.875rem;font-weight:500;cursor:pointer;text-align:left;">
+          <span>🚪</span> Cerrar sesión
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Overlay mobile -->
+  <div id="overlay" onclick="toggleSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:40;"></div>
+
+  <!-- Main content -->
+  <div style="flex:1;margin-left:240px;display:flex;flex-direction:column;min-height:100vh;" id="main-content">
+    <!-- Topbar mobile -->
+    <header style="background:#12121a;border-bottom:1px solid #2a2a3e;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:30;">
+      <button onclick="toggleSidebar()" id="hamburger" style="background:none;border:none;color:#e8e8f0;font-size:1.5rem;cursor:pointer;display:none;">☰</button>
+      <h1 style="font-size:1.125rem;font-weight:600;margin:0;">{title}</h1>
+    </header>
+
+    <!-- Page content -->
+    <div style="flex:1;padding:1.5rem;">
+      <slot />
+    </div>
+  </div>
+
+  <style>
+    @media (max-width: 768px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #main-content { margin-left: 0 !important; }
+      #hamburger { display: block !important; }
+    }
+  </style>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      sidebar?.classList.toggle('open');
+      if (overlay) {
+        overlay.style.display = overlay.style.display === 'block' ? 'none' : 'block';
+      }
+    }
+    (window as any).toggleSidebar = toggleSidebar;
+  </script>
+</body>
+</html>

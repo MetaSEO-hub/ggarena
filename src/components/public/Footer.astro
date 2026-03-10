@@ -1,0 +1,71 @@
+---
+import { SITE_NAME, BUSINESS_HOURS } from '@/lib/constants';
+---
+<footer style="background:#12121a;border-top:1px solid #2a2a3e;padding:3rem 0 1.5rem;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 1.5rem;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin-bottom:2rem;">
+
+      <!-- Sobre nosotros -->
+      <div>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;">
+          <span style="font-size:1.25rem;">🎮</span>
+          <span style="font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{SITE_NAME}</span>
+        </div>
+        <p style="color:#9090a8;font-size:0.875rem;line-height:1.6;">
+          Tu bar gaming de referencia. PCs de alta gama, consolas, realidad virtual y torneos competitivos.
+        </p>
+        <!-- Redes sociales -->
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          {['📷', '🐦', '💬', '📺'].map(icon => (
+            <a href="#" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:#1a1a2e;border:1px solid #2a2a3e;border-radius:50%;text-decoration:none;font-size:1rem;transition:all 0.15s;">
+              {icon}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Enlaces -->
+      <div>
+        <h3 style="color:#e8e8f0;font-weight:600;margin-bottom:1rem;font-size:0.95rem;">Enlaces rápidos</h3>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.5rem;">
+          {[
+            { href: '/', label: 'Inicio' },
+            { href: '/reservas', label: 'Reservar ahora' },
+            { href: '/torneos', label: 'Torneos' },
+            { href: '/ranking', label: 'Ranking' },
+            { href: '/contacto', label: 'Contacto' },
+          ].map(link => (
+            <li>
+              <a href={link.href} style="color:#9090a8;text-decoration:none;font-size:0.875rem;transition:color 0.15s;">{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Horarios y contacto -->
+      <div>
+        <h3 style="color:#e8e8f0;font-weight:600;margin-bottom:1rem;font-size:0.95rem;">Horarios</h3>
+        <div style="color:#9090a8;font-size:0.875rem;line-height:1.8;">
+          <div style="display:flex;justify-content:space-between;gap:1rem;">
+            <span>Lun–Vie</span>
+            <span style="color:#e8e8f0;">{BUSINESS_HOURS.weekday.open} – {BUSINESS_HOURS.weekday.close}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:1rem;">
+            <span>Sáb–Dom</span>
+            <span style="color:#e8e8f0;">{BUSINESS_HOURS.weekend.open} – {BUSINESS_HOURS.weekend.close}</span>
+          </div>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #2a2a3e;">
+            <div>📍 Calle Ejemplo 123, Madrid</div>
+            <div style="margin-top:0.25rem;">📞 +34 600 000 000</div>
+            <div style="margin-top:0.25rem;">✉️ info@ggarena.es</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copyright -->
+    <div style="border-top:1px solid #2a2a3e;padding-top:1.5rem;text-align:center;color:#606078;font-size:0.8rem;">
+      © 2025 {SITE_NAME}. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>

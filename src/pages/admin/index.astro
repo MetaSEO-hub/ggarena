@@ -1,35 +1,32 @@
 ---
-import { SITE_NAME } from '@/lib/constants';
-import '@/styles/global.css';
-
-// El middleware ya garantiza que hay sesión
-const session = Astro.locals.session;
+import AdminLayout from '@/layouts/AdminLayout.astro';
 ---
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dashboard — {SITE_NAME}</title>
-</head>
-<body style="background:#0a0a0f;color:#e8e8f0;min-height:100vh;padding:2rem;font-family:system-ui,sans-serif;">
-  <div style="max-width:800px;margin:0 auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
-      <h1 style="font-size:1.75rem;font-weight:700;">Dashboard Admin</h1>
-      <form method="POST" action="/api/auth/logout">
-        <button type="submit" style="background:#2a2a3e;color:#9090a8;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.5rem 1rem;cursor:pointer;">
-          Cerrar sesión
-        </button>
-      </form>
+<AdminLayout title="Dashboard" current="dashboard">
+  <div style="max-width:900px;">
+    <p style="color:#9090a8;font-size:0.95rem;margin-bottom:2rem;">
+      Bienvenido al panel de administración de GG Arena.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-bottom:2rem;">
+      {[
+        { label: 'Reservas hoy', value: '—', icon: '📅', color: '#7c3aed' },
+        { label: 'Equipos activos', value: '—', icon: '🖥️', color: '#06b6d4' },
+        { label: 'Torneos abiertos', value: '—', icon: '🏆', color: '#f59e0b' },
+        { label: 'Ingresos hoy', value: '—', icon: '💶', color: '#22c55e' },
+      ].map(stat => (
+        <div style={`background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;border-top:2px solid ${stat.color};`}>
+          <div style="font-size:1.5rem;margin-bottom:0.75rem;">{stat.icon}</div>
+          <div style="font-size:1.75rem;font-weight:700;color:#e8e8f0;font-family:'JetBrains Mono',monospace;">{stat.value}</div>
+          <div style="font-size:0.8rem;color:#9090a8;margin-top:0.25rem;">{stat.label}</div>
+        </div>
+      ))}
     </div>
 
-    <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:2rem;">
-      <p style="color:#9090a8;">
-        ✅ Autenticación funcionando. Fase 4 implementará el dashboard completo.
-      </p>
-      <p style="color:#606078;font-size:0.875rem;margin-top:0.5rem;">
-        Sesión ID: {session?.id?.slice(0, 8)}...
+    <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
+      <p style="color:#9090a8;font-size:0.875rem;margin:0;">
+        ✅ Fase 4 completada — Layout admin funcional.<br/>
+        Las estadísticas reales se implementan en la Fase 9 (Dashboard).
       </p>
     </div>
   </div>
-</body>
-</html>
+</AdminLayout>

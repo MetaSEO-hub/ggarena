@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BUSINESS_HOURS } from '@/lib/constants';
+---
+<BaseLayout title="Contacto" description="Contacta con GG Arena — horarios, dirección y más">
+  <div style="max-width:1280px;margin:0 auto;padding:4rem 1.5rem;">
+    <div style="text-align:center;margin-bottom:3rem;">
+      <h1 style="font-size:2.5rem;font-weight:800;color:#e8e8f0;margin:0 0 1rem;">Contacto</h1>
+      <p style="color:#9090a8;font-size:1.05rem;">¿Tienes alguna pregunta? Estamos aquí para ayudarte</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;max-width:900px;margin:0 auto;">
+
+      <!-- Ubicación -->
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:2rem;">
+        <div style="font-size:2rem;margin-bottom:1rem;">📍</div>
+        <h3 style="font-size:1.1rem;font-weight:600;color:#e8e8f0;margin:0 0 0.75rem;">Ubicación</h3>
+        <p style="color:#9090a8;font-size:0.9rem;line-height:1.6;margin:0;">
+          Calle Ejemplo 123<br/>
+          28001 Madrid<br/>
+          España
+        </p>
+      </div>
+
+      <!-- Horarios -->
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:2rem;">
+        <div style="font-size:2rem;margin-bottom:1rem;">🕐</div>
+        <h3 style="font-size:1.1rem;font-weight:600;color:#e8e8f0;margin:0 0 0.75rem;">Horarios</h3>
+        <div style="color:#9090a8;font-size:0.9rem;line-height:1.8;">
+          <div style="display:flex;justify-content:space-between;gap:1rem;">
+            <span>Lunes – Viernes</span>
+            <span style="color:#e8e8f0;">{BUSINESS_HOURS.weekday.open} – {BUSINESS_HOURS.weekday.close}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:1rem;">
+            <span>Sábado – Domingo</span>
+            <span style="color:#e8e8f0;">{BUSINESS_HOURS.weekend.open} – {BUSINESS_HOURS.weekend.close}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contacto -->
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:2rem;">
+        <div style="font-size:2rem;margin-bottom:1rem;">📞</div>
+        <h3 style="font-size:1.1rem;font-weight:600;color:#e8e8f0;margin:0 0 0.75rem;">Contacto directo</h3>
+        <div style="color:#9090a8;font-size:0.9rem;line-height:1.8;">
+          <div>📞 +34 600 000 000</div>
+          <div>✉️ info@ggarena.es</div>
+          <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid #2a2a3e;">
+            <span style="color:#e8e8f0;font-size:0.85rem;">Síguenos:</span><br/>
+            📷 @ggarena · 🐦 @ggarena · 💬 discord.gg/ggarena
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Mapa placeholder -->
+    <div style="max-width:900px;margin:2rem auto 0;background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:3rem;text-align:center;color:#606078;">
+      🗺️ Mapa — próximamente Google Maps embed
+    </div>
+  </div>
+</BaseLayout>

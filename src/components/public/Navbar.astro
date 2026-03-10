@@ -1,0 +1,73 @@
+---
+import { SITE_NAME } from '@/lib/constants';
+
+const pathname = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/reservas', label: 'Reservas' },
+  { href: '/torneos', label: 'Torneos' },
+  { href: '/ranking', label: 'Ranking' },
+  { href: '/contacto', label: 'Contacto' },
+];
+---
+<nav style="position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(12px);border-bottom:1px solid #2a2a3e;">
+  <div style="max-width:1280px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:64px;">
+    <!-- Logo -->
+    <a href="/" style="text-decoration:none;display:flex;align-items:center;gap:0.5rem;">
+      <span style="font-size:1.5rem;">🎮</span>
+      <span style="font-size:1.25rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{SITE_NAME}</span>
+    </a>
+
+    <!-- Desktop links -->
+    <div id="nav-links" style="display:flex;align-items:center;gap:0.25rem;">
+      {links.map(link => (
+        <a
+          href={link.href}
+          style={`padding:0.5rem 1rem;border-radius:0.5rem;text-decoration:none;font-size:0.9rem;font-weight:500;transition:all 0.15s;${pathname === link.href ? 'color:#a78bfa;background:#7c3aed20;' : 'color:#9090a8;'}`}
+        >
+          {link.label}
+        </a>
+      ))}
+      <a href="/auth/login" style="margin-left:0.5rem;padding:0.5rem 1rem;border-radius:0.5rem;border:1px solid #7c3aed;color:#a78bfa;text-decoration:none;font-size:0.9rem;font-weight:500;transition:all 0.15s;">
+        Entrar
+      </a>
+    </div>
+
+    <!-- Hamburger mobile -->
+    <button id="hamburger-btn" style="display:none;background:none;border:none;color:#e8e8f0;font-size:1.5rem;cursor:pointer;" aria-label="Menú">
+      ☰
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" style="display:none;border-top:1px solid #2a2a3e;padding:1rem 1.5rem;">
+    {links.map(link => (
+      <a
+        href={link.href}
+        style={`display:block;padding:0.75rem 1rem;border-radius:0.5rem;text-decoration:none;font-size:0.95rem;font-weight:500;margin-bottom:0.25rem;${pathname === link.href ? 'color:#a78bfa;background:#7c3aed20;' : 'color:#9090a8;'}`}
+      >
+        {link.label}
+      </a>
+    ))}
+    <a href="/auth/login" style="display:block;margin-top:0.75rem;padding:0.75rem 1rem;border-radius:0.5rem;border:1px solid #7c3aed;color:#a78bfa;text-decoration:none;font-size:0.95rem;font-weight:500;text-align:center;">
+      Entrar
+    </a>
+  </div>
+</nav>
+
+<style>
+  @media (max-width: 768px) {
+    #nav-links { display: none !important; }
+    #hamburger-btn { display: block !important; }
+  }
+</style>
+
+<script>
+  const btn = document.getElementById('hamburger-btn');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => {
+    const isOpen = menu?.style.display === 'block';
+    if (menu) menu.style.display = isOpen ? 'none' : 'block';
+    if (btn) btn.textContent = isOpen ? '☰' : '✕';
+  });
+</script>
