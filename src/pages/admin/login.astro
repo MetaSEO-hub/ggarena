@@ -1,0 +1,128 @@
+---
+import { validateSession } from '@/lib/auth/session';
+import { SITE_NAME } from '@/lib/constants';
+import '@/styles/global.css';
+
+// Redirigir si ya tiene sesión válida
+const sessionToken = Astro.cookies.get('session')?.value;
+if (sessionToken) {
+  const session = await validateSession(sessionToken);
+  if (session) return Astro.redirect('/admin');
+}
+
+const error = Astro.url.searchParams.get('error');
+---
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login Admin — {SITE_NAME}</title>
+</head>
+<body class="min-h-screen flex items-center justify-center" style="background:#0a0a0f;">
+  <div style="width:100%;max-width:400px;padding:2rem;">
+    <!-- Logo -->
+    <div style="text-align:center;margin-bottom:2rem;">
+      <h1 style="font-size:2rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+        {SITE_NAME}
+      </h1>
+      <p style="color:#9090a8;margin-top:0.5rem;">Panel de administración</p>
+    </div>
+
+    <!-- Card -->
+    <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:2rem;">
+      <h2 style="color:#e8e8f0;font-size:1.25rem;font-weight:600;margin-bottom:1.5rem;">
+        Iniciar sesión
+      </h2>
+
+      {error && (
+        <div id="error-msg" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:0.5rem;padding:0.75rem;color:#ef4444;font-size:0.875rem;margin-bottom:1rem;">
+          {error === 'invalid' ? 'Credenciales incorrectas' : error}
+        </div>
+      )}
+
+      <div id="error-js" style="display:none;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:0.5rem;padding:0.75rem;color:#ef4444;font-size:0.875rem;margin-bottom:1rem;"></div>
+
+      <form id="login-form" method="POST" action="/api/auth/login-form">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;color:#9090a8;font-size:0.875rem;margin-bottom:0.5rem;" for="username">
+            Usuario
+          </label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            style="width:100%;background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.75rem;color:#e8e8f0;font-size:1rem;box-sizing:border-box;outline:none;"
+          />
+        </div>
+
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;color:#9090a8;font-size:0.875rem;margin-bottom:0.5rem;" for="password">
+            Contraseña
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            style="width:100%;background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.75rem;color:#e8e8f0;font-size:1rem;box-sizing:border-box;outline:none;"
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="submit-btn"
+          style="width:100%;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border:none;border-radius:0.5rem;padding:0.875rem;font-size:1rem;font-weight:600;cursor:pointer;"
+        >
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('login-form') as HTMLFormElement;
+    const btn = document.getElementById('submit-btn') as HTMLButtonElement;
+    const errorDiv = document.getElementById('error-js') as HTMLDivElement;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.textContent = 'Entrando...';
+      btn.style.opacity = '0.7';
+      btn.disabled = true;
+      errorDiv.style.display = 'none';
+
+      const username = (document.getElementById('username') as HTMLInputElement).value;
+      const password = (document.getElementById('password') as HTMLInputElement).value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          window.location.href = '/admin';
+        } else {
+          errorDiv.textContent = data.error ?? 'Error al iniciar sesión';
+          errorDiv.style.display = 'block';
+          btn.textContent = 'Entrar';
+          btn.style.opacity = '1';
+          btn.disabled = false;
+        }
+      } catch {
+        errorDiv.textContent = 'Error de conexión. Intenta de nuevo.';
+        errorDiv.style.display = 'block';
+        btn.textContent = 'Entrar';
+        btn.style.opacity = '1';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
