@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BracketViewer from '@/components/tournaments/BracketViewer';
+import { db } from '@/lib/db';
+import { tournaments, teams, matches } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
+
+const id = Number(Astro.params.id);
+const [tournament] = await db.select().from(tournaments).where(eq(tournaments.id, id));
+if (!tournament) return Astro.redirect('/torneos');
+
+const teamList = await db.select().from(teams).where(eq(teams.tournament_id, id));
+const matchList = await db.select().from(matches).where(eq(matches.tournament_id, id));
+
+const STATUS_LABELS: Record<string, string> = {
+  registration: 'Inscripción abierta', in_progress: 'En curso', completed: 'Finalizado',
+};
+const STATUS_COLORS: Record<string, string> = {
+  registration: 'background:#22c55e20;color:#86efac;border:1px solid #22c55e40;',
+  in_progress: 'background:#f59e0b20;color:#fcd34d;border:1px solid #f59e0b40;',
+  completed: 'background:#06b6d420;color:#67e8f9;border:1px solid #06b6d440;',
+};
+---
+<BaseLayout title={tournament.name}>
+  <div style="max-width:1280px;margin:0 auto;padding:3rem 1.5rem;">
+    <!-- Header -->
+    <div style="margin-bottom:2rem;">
+      <a href="/torneos" style="color:#9090a8;text-decoration:none;font-size:0.875rem;">← Torneos</a>
+      <div style="display:flex;align-items:center;gap:1rem;margin-top:0.75rem;flex-wrap:wrap;">
+        <h1 style="font-size:2rem;font-weight:800;color:#e8e8f0;margin:0;">{tournament.name}</h1>
+        <span style={`font-size:0.75rem;font-weight:600;padding:0.25rem 0.75rem;border-radius:999px;${STATUS_COLORS[tournament.status] ?? ''}`}>
+          {STATUS_LABELS[tournament.status]}
+        </span>
+      </div>
+      <div style="display:flex;gap:1.5rem;margin-top:0.75rem;flex-wrap:wrap;">
+        <span style="color:#9090a8;font-size:0.9rem;">🎮 {tournament.game}</span>
+        <span style="color:#9090a8;font-size:0.9rem;">👥 {teamList.length}/{tournament.max_teams} equipos</span>
+        {tournament.start_date && (
+          <span style="color:#9090a8;font-size:0.9rem;">📅 {new Date(tournament.start_date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+        )}
+      </div>
+      {tournament.description && <p style="color:#9090a8;font-size:0.95rem;margin-top:1rem;line-height:1.6;max-width:600px;">{tournament.description}</p>}
+    </div>
+
+    <!-- Equipos inscritos -->
+    {tournament.status === 'registration' && (
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;margin-bottom:2rem;">
+        <h2 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0 0 1rem;">Equipos inscritos ({teamList.length}/{tournament.max_teams})</h2>
+        {teamList.length === 0 ? (
+          <p style="color:#9090a8;font-size:0.875rem;margin:0;">Aún no hay equipos inscritos.</p>
+        ) : (
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            {teamList.map((t, i) => {
+              let players: string[] = [];
+              try { players = t.players ? JSON.parse(t.players) : []; } catch {}
+              return (
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:#0a0a0f20;border-radius:0.5rem;">
+                  <span style="color:#606078;font-size:0.75rem;font-family:'JetBrains Mono',monospace;min-width:24px;">#{t.seed ?? i + 1}</span>
+                  <div>
+                    <div style="color:#e8e8f0;font-weight:600;font-size:0.9rem;">{t.name}</div>
+                    {players.length > 0 && <div style="color:#9090a8;font-size:0.8rem;">{players.join(' · ')}</div>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {teamList.length < tournament.max_teams && (
+          <div style="margin-top:1rem;padding:0.75rem;background:#7c3aed10;border:1px dashed #7c3aed40;border-radius:0.5rem;text-align:center;color:#9090a8;font-size:0.85rem;">
+            {tournament.max_teams - teamList.length} plaza{tournament.max_teams - teamList.length !== 1 ? 's' : ''} disponible{tournament.max_teams - teamList.length !== 1 ? 's' : ''}
+          </div>
+        )}
+      </div>
+    )}
+
+    <!-- Bracket -->
+    {(tournament.status === 'in_progress' || tournament.status === 'completed') && (
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
+        <h2 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0 0 1.5rem;">Bracket</h2>
+        <BracketViewer client:visible matches={matchList} teams={teamList} />
+      </div>
+    )}
+  </div>
+</BaseLayout>

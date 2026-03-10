@@ -1,6 +1,20 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE_NAME } from '@/lib/constants';
+import { db } from '@/lib/db';
+import { tournaments, teams } from '@/lib/db/schema';
+import { inArray } from 'drizzle-orm';
+
+// Torneos activos de la DB
+const activeTournaments = await db.select().from(tournaments);
+const activeTournamentsFiltered = activeTournaments
+  .filter(t => t.status === 'registration' || t.status === 'in_progress')
+  .slice(0, 3);
+const allTeams = await db.select().from(teams);
+
+const STATUS_LABELS: Record<string, string> = {
+  registration: 'Inscripción abierta', in_progress: 'En curso',
+};
 
 const services = [
   {
@@ -23,11 +37,6 @@ const services = [
   },
 ];
 
-const tournaments = [
-  { game: 'Valorant', name: 'Torneo Semanal Valorant', date: '15 Mar 2025', teams: '4/8', status: 'Inscripción abierta' },
-  { game: 'FIFA 25', name: 'Liga FIFA GG Arena', date: '22 Mar 2025', teams: '2/16', status: 'Inscripción abierta' },
-  { game: 'Street Fighter 6', name: 'Torneo SF6 1vs1', date: '29 Mar 2025', teams: '0/8', status: 'Próximamente' },
-];
 
 const features = [
   { icon: '⚡', title: 'Equipos Top', desc: 'Hardware de última generación actualizado regularmente' },
@@ -116,24 +125,33 @@ const features = [
         </div>
         <a href="/torneos" style="color:#a78bfa;text-decoration:none;font-size:0.9rem;font-weight:500;">Ver todos →</a>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;">
-        {tournaments.map(t => (
-          <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
-              <span style="font-size:0.8rem;font-weight:600;padding:0.25rem 0.75rem;background:#7c3aed20;color:#a78bfa;border-radius:999px;border:1px solid #7c3aed40;">{t.game}</span>
-              <span style="font-size:0.8rem;color:#22c55e;">{t.status}</span>
-            </div>
-            <h3 style="font-size:1rem;font-weight:600;color:#e8e8f0;margin:0 0 0.75rem;">{t.name}</h3>
-            <div style="display:flex;align-items:center;gap:1.5rem;color:#9090a8;font-size:0.85rem;">
-              <span>📅 {t.date}</span>
-              <span>👥 {t.teams} equipos</span>
-            </div>
-            <a href="/torneos" style="display:block;margin-top:1.25rem;text-align:center;padding:0.625rem;background:#7c3aed15;border:1px solid #7c3aed30;border-radius:0.5rem;color:#a78bfa;text-decoration:none;font-size:0.875rem;font-weight:500;">
-              Ver detalles
-            </a>
-          </div>
-        ))}
-      </div>
+      {activeTournamentsFiltered.length === 0 ? (
+        <div style="text-align:center;padding:2rem;color:#9090a8;background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;">
+          No hay torneos activos por ahora. ¡Pronto habrá nuevos!
+        </div>
+      ) : (
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;">
+          {activeTournamentsFiltered.map(t => {
+            const teamCount = allTeams.filter(tm => tm.tournament_id === t.id).length;
+            return (
+              <a href={`/torneos/${t.id}`} style="text-decoration:none;display:block;background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                  <span style="font-size:0.8rem;font-weight:600;padding:0.25rem 0.75rem;background:#7c3aed20;color:#a78bfa;border-radius:999px;border:1px solid #7c3aed40;">{t.game}</span>
+                  <span style="font-size:0.8rem;color:#22c55e;">{STATUS_LABELS[t.status]}</span>
+                </div>
+                <h3 style="font-size:1rem;font-weight:600;color:#e8e8f0;margin:0 0 0.75rem;">{t.name}</h3>
+                <div style="display:flex;align-items:center;gap:1.5rem;color:#9090a8;font-size:0.85rem;">
+                  {t.start_date && <span>📅 {new Date(t.start_date).toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit' })}</span>}
+                  <span>👥 {teamCount}/{t.max_teams}</span>
+                </div>
+                <div style="margin-top:1.25rem;text-align:center;padding:0.625rem;background:#7c3aed15;border:1px solid #7c3aed30;border-radius:0.5rem;color:#a78bfa;font-size:0.875rem;font-weight:500;">
+                  Ver detalles
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
     </div>
   </section>
 

@@ -1,0 +1,63 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { db } from '@/lib/db';
+import { tournaments, teams } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
+
+const allTournaments = await db.select().from(tournaments);
+const allTeams = await db.select().from(teams);
+
+const STATUS_LABELS: Record<string, string> = {
+  registration: 'Inscripción', in_progress: 'En curso', completed: 'Completado',
+};
+const STATUS_COLORS: Record<string, string> = {
+  registration: 'background:#22c55e20;color:#86efac;border:1px solid #22c55e40;',
+  in_progress: 'background:#f59e0b20;color:#fcd34d;border:1px solid #f59e0b40;',
+  completed: 'background:#06b6d420;color:#67e8f9;border:1px solid #06b6d440;',
+};
+---
+<AdminLayout title="Torneos" current="torneos">
+  <div style="max-width:1000px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h2 style="font-size:1.5rem;font-weight:700;color:#e8e8f0;margin:0 0 0.25rem;">Torneos</h2>
+        <p style="color:#9090a8;font-size:0.875rem;margin:0;">{allTournaments.length} torneos en total</p>
+      </div>
+      <a href="/admin/torneos/nuevo" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.625rem 1.25rem;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border-radius:0.5rem;text-decoration:none;font-size:0.875rem;font-weight:600;">
+        + Nuevo torneo
+      </a>
+    </div>
+
+    {allTournaments.length === 0 ? (
+      <div style="text-align:center;padding:3rem;color:#9090a8;background:#1a1a2e;border:1px solid #2a2a3e;border-radius:0.75rem;">
+        No hay torneos. Crea el primero.
+      </div>
+    ) : (
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        {allTournaments.map(t => {
+          const teamCount = allTeams.filter(tm => tm.tournament_id === t.id).length;
+          return (
+            <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:0.75rem;padding:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+              <div>
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.25rem;">
+                  <span style={`font-size:0.7rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:999px;${STATUS_COLORS[t.status] ?? ''}`}>{STATUS_LABELS[t.status] ?? t.status}</span>
+                  <span style="color:#9090a8;font-size:0.8rem;">{t.game}</span>
+                </div>
+                <h3 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0 0 0.25rem;">{t.name}</h3>
+                <p style="color:#9090a8;font-size:0.8rem;margin:0;">👥 {teamCount}/{t.max_teams} equipos</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;">
+                <a href={`/admin/torneos/${t.id}`} style="padding:0.5rem 1rem;background:#7c3aed20;border:1px solid #7c3aed40;color:#a78bfa;border-radius:0.5rem;text-decoration:none;font-size:0.875rem;font-weight:500;">
+                  Gestionar
+                </a>
+                <a href={`/torneos/${t.id}`} target="_blank" style="padding:0.5rem 1rem;background:#2a2a3e;color:#9090a8;border-radius:0.5rem;text-decoration:none;font-size:0.875rem;">
+                  Ver público
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</AdminLayout>

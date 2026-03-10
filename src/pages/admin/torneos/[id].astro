@@ -1,0 +1,87 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import TeamManager from '@/components/admin/TeamManager';
+import BracketManager from '@/components/admin/BracketManager';
+import { db } from '@/lib/db';
+import { tournaments, teams, matches } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
+
+const id = Number(Astro.params.id);
+const [tournament] = await db.select().from(tournaments).where(eq(tournaments.id, id));
+if (!tournament) return Astro.redirect('/admin/torneos');
+
+const teamList = await db.select().from(teams).where(eq(teams.tournament_id, id));
+const matchList = await db.select().from(matches).where(eq(matches.tournament_id, id));
+
+const STATUS_LABELS: Record<string, string> = {
+  registration: '🟢 Inscripción abierta', in_progress: '🟡 En curso', completed: '✅ Completado',
+};
+---
+<AdminLayout title={tournament.name} current="torneos">
+  <div style="max-width:1000px;">
+    <div style="margin-bottom:1.5rem;">
+      <a href="/admin/torneos" style="color:#9090a8;text-decoration:none;font-size:0.875rem;">← Torneos</a>
+      <div style="display:flex;align-items:center;gap:1rem;margin-top:0.5rem;flex-wrap:wrap;">
+        <h2 style="font-size:1.5rem;font-weight:700;color:#e8e8f0;margin:0;">{tournament.name}</h2>
+        <span style="font-size:0.8rem;color:#9090a8;">{STATUS_LABELS[tournament.status]}</span>
+        <span style="font-size:0.8rem;color:#9090a8;">· {tournament.game}</span>
+      </div>
+    </div>
+
+    {tournament.description && (
+      <p style="color:#9090a8;font-size:0.9rem;margin-bottom:1.5rem;line-height:1.6;">{tournament.description}</p>
+    )}
+
+    {tournament.status === 'registration' && (
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
+        <h3 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0 0 1rem;">Equipos inscritos</h3>
+        <TeamManager
+          client:load
+          tournamentId={id}
+          initialTeams={teamList}
+          maxTeams={tournament.max_teams}
+          onUpdate={() => window.location.reload()}
+          onGenerateBracket={async () => {
+            if (!confirm('¿Generar bracket? El torneo pasará a "En curso" y no se podrán añadir más equipos.')) return;
+            const res = await fetch(`/api/tournaments/${id}/bracket`, { method: 'POST' });
+            const data = await res.json();
+            if (res.ok) window.location.reload();
+            else alert(data.error ?? 'Error al generar bracket');
+          }}
+          generating={false}
+        />
+      </div>
+    )}
+
+    {(tournament.status === 'in_progress' || tournament.status === 'completed') && (
+      <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;">
+          <h3 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0;">Bracket</h3>
+          <a href={`/torneos/${id}`} target="_blank" style="color:#9090a8;text-decoration:none;font-size:0.8rem;">Ver vista pública ↗</a>
+        </div>
+        {tournament.status === 'in_progress' ? (
+          <BracketManager
+            client:load
+            tournamentId={id}
+            initialMatches={matchList}
+            teams={teamList}
+            onUpdate={() => window.location.reload()}
+          />
+        ) : (
+          <div>
+            <div style="background:#22c55e15;border:1px solid #22c55e30;border-radius:0.75rem;padding:1rem;margin-bottom:1rem;text-align:center;color:#86efac;font-weight:600;">
+              🏆 Torneo finalizado
+            </div>
+            <BracketManager
+              client:load
+              tournamentId={id}
+              initialMatches={matchList}
+              teams={teamList}
+              onUpdate={() => {}}
+            />
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</AdminLayout>
