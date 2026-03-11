@@ -23,15 +23,29 @@ import AdminLayout from '@/layouts/AdminLayout.astro';
         <label style="display:block;color:#9090a8;font-size:0.8rem;font-weight:500;margin-bottom:0.375rem;">Descripción</label>
         <textarea id="description" placeholder="Descripción del torneo..." style="width:100%;background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.625rem 0.75rem;color:#e8e8f0;font-size:0.875rem;box-sizing:border-box;outline:none;min-height:80px;resize:vertical;font-family:inherit;"></textarea>
       </div>
-      <div style="margin-bottom:1rem;">
-        <label style="display:block;color:#9090a8;font-size:0.8rem;font-weight:500;margin-bottom:0.375rem;">Máximo de equipos *</label>
-        <select id="max_teams" style="width:100%;background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.625rem 0.75rem;color:#e8e8f0;font-size:0.875rem;outline:none;">
-          <option value="4">4 equipos</option>
-          <option value="8" selected>8 equipos</option>
-          <option value="16">16 equipos</option>
-          <option value="32">32 equipos</option>
-        </select>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <label style="display:block;color:#9090a8;font-size:0.8rem;font-weight:500;margin-bottom:0.375rem;">Máximo de equipos *</label>
+          <select id="max_teams" style="width:100%;background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.625rem 0.75rem;color:#e8e8f0;font-size:0.875rem;outline:none;">
+            <option value="4">4 equipos</option>
+            <option value="8" selected>8 equipos</option>
+            <option value="16">16 equipos</option>
+            <option value="32">32 equipos</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;color:#9090a8;font-size:0.8rem;font-weight:500;margin-bottom:0.375rem;">Miembros por equipo *</label>
+          <select id="team_size" style="width:100%;background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.625rem 0.75rem;color:#e8e8f0;font-size:0.875rem;outline:none;">
+            <option value="1">1 miembro (1v1)</option>
+            <option value="2">2 miembros (2v2)</option>
+            <option value="3">3 miembros (3v3)</option>
+            <option value="4">4 miembros (4v4)</option>
+            <option value="5" selected>5 miembros (5v5)</option>
+          </select>
+        </div>
       </div>
+
       <div style="margin-bottom:1.5rem;">
         <label style="display:block;color:#9090a8;font-size:0.8rem;font-weight:500;margin-bottom:0.375rem;">Fecha de inicio</label>
         <input id="start_date" type="date" style="background:#0a0a0f;border:1px solid #2a2a3e;border-radius:0.5rem;padding:0.625rem 0.75rem;color:#e8e8f0;font-size:0.875rem;outline:none;" />
@@ -54,6 +68,7 @@ import AdminLayout from '@/layouts/AdminLayout.astro';
         game: (document.getElementById('game') as HTMLInputElement).value,
         description: (document.getElementById('description') as HTMLTextAreaElement).value,
         max_teams: Number((document.getElementById('max_teams') as HTMLSelectElement).value),
+        team_size: Number((document.getElementById('team_size') as HTMLSelectElement).value),
         start_date: (document.getElementById('start_date') as HTMLInputElement).value || null,
       };
 

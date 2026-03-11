@@ -36,19 +36,11 @@ const STATUS_LABELS: Record<string, string> = {
       <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
         <h3 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0 0 1rem;">Equipos inscritos</h3>
         <TeamManager
-          client:load
+          client:only="react"
           tournamentId={id}
           initialTeams={teamList}
           maxTeams={tournament.max_teams}
-          onUpdate={() => window.location.reload()}
-          onGenerateBracket={async () => {
-            if (!confirm('¿Generar bracket? El torneo pasará a "En curso" y no se podrán añadir más equipos.')) return;
-            const res = await fetch(`/api/tournaments/${id}/bracket`, { method: 'POST' });
-            const data = await res.json();
-            if (res.ok) window.location.reload();
-            else alert(data.error ?? 'Error al generar bracket');
-          }}
-          generating={false}
+          teamSize={tournament.team_size ?? 1}
         />
       </div>
     )}
@@ -61,11 +53,10 @@ const STATUS_LABELS: Record<string, string> = {
         </div>
         {tournament.status === 'in_progress' ? (
           <BracketManager
-            client:load
+            client:only="react"
             tournamentId={id}
             initialMatches={matchList}
             teams={teamList}
-            onUpdate={() => window.location.reload()}
           />
         ) : (
           <div>
@@ -73,11 +64,10 @@ const STATUS_LABELS: Record<string, string> = {
               🏆 Torneo finalizado
             </div>
             <BracketManager
-              client:load
+              client:only="react"
               tournamentId={id}
               initialMatches={matchList}
               teams={teamList}
-              onUpdate={() => {}}
             />
           </div>
         )}

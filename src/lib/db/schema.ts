@@ -69,6 +69,7 @@ export const tournaments = sqliteTable('tournaments', {
   description: text('description'),
   format: text('format').notNull().default('single_elimination'),
   max_teams: integer('max_teams').notNull(),
+  team_size: integer('team_size').notNull().default(1),
   status: text('status').notNull().default('registration'),
   start_date: text('start_date'),
   image_url: text('image_url'),

@@ -77,7 +77,7 @@ const STATUS_COLORS: Record<string, string> = {
     {(tournament.status === 'in_progress' || tournament.status === 'completed') && (
       <div style="background:#1a1a2e;border:1px solid #2a2a3e;border-radius:1rem;padding:1.5rem;">
         <h2 style="color:#e8e8f0;font-size:1rem;font-weight:600;margin:0 0 1.5rem;">Bracket</h2>
-        <BracketViewer client:visible matches={matchList} teams={teamList} />
+        <BracketViewer client:only="react" matches={matchList} teams={teamList} />
       </div>
     )}
   </div>

@@ -8,6 +8,6 @@ import ReservationForm from '@/components/reservations/ReservationForm';
       <h1 style="font-size:2rem;font-weight:800;color:#e8e8f0;margin:0 0 0.5rem;">Reservar equipo</h1>
       <p style="color:#9090a8;font-size:0.95rem;margin:0;">Elige tipo, fecha y horario. Sin registro necesario.</p>
     </div>
-    <ReservationForm client:load />
+    <ReservationForm client:only="react" />
   </div>
 </BaseLayout>
